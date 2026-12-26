@@ -62,6 +62,32 @@ php artisan tinker --execute="App\Models\User::where('email', 'first-admin@your-
 
 The command fails if the account does not exist and changes only its role. Sign out and back in, verify access to `/admin`, and then manage subsequent roles from **User roles**. The application prevents an administrator from demoting their own account.
 
+### Optional demo dataset (local development only)
+
+The optional `DemoDataSeeder` creates one administrator and five students, four academic sessions, the eight-semester catalog, six admission cycles, histories, and submitted/approved/rejected application examples. Four sessions are needed to represent two intervening missed cycles using the existing eligibility rules and unique session/semester cycle constraint. The seeder is never called by the default `DatabaseSeeder`.
+
+Set these values only in your ignored local `.env` file. Use unique passwords of at least 16 characters; the admin and student accounts have separate passwords, and the five student accounts share the student password. Passwords are hashed by the existing `User` model cast and are never printed by the seeder.
+
+```dotenv
+REENROLL_DEMO_SEEDING=true
+REENROLL_DEMO_ADMIN_PASSWORD=choose-a-unique-local-admin-password
+REENROLL_DEMO_STUDENT_PASSWORD=choose-a-unique-local-student-password
+```
+
+After editing `.env`, clear cached configuration if this application has previously cached it:
+
+```powershell
+php artisan config:clear
+```
+
+Run the explicit seeder command from a local development environment:
+
+```powershell
+php artisan db:seed --class=DemoDataSeeder
+```
+
+The seeder refuses to run outside `local`/`testing` or unless the explicit flag is enabled. It uses `firstOrCreate` for demo records and never deletes or resets existing records; rerunning it will not reset an application that an administrator has already reviewed. Demo sign-in emails are `admin.demo@reenroll.test`, `rahul.sharma@reenroll.test`, `priya.singh@reenroll.test`, `amit.kumar@reenroll.test`, `neha.verma@reenroll.test`, and `vikash.gupta@reenroll.test`. Use the corresponding local `.env` password. Do not copy demo passwords to a public deployment or commit them.
+
 ## Re-admission workflow
 
 1. Administrators configure academic sessions and the ordered semester catalog.
